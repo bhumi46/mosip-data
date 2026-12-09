@@ -30,6 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: read # download the artifact from the conversion run
+      contents: write # TEST ONLY: fork has no ACTION_PAT, use GITHUB_TOKEN
     env:
       BASE_REPO: ${{ github.repository }}
       HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
@@ -69,7 +70,7 @@ jobs:
 
       - name: Clone target branch
         env:
-          ACTION_PAT: ${{ secrets.ACTION_PAT }}
+          ACTION_PAT: ${{ github.token }} # TEST ONLY
         run: |
           set -euo pipefail
           # shellcheck disable=SC2016
@@ -105,7 +106,7 @@ jobs:
       - name: Commit and push CSV files
         if: env.SKIP_COMMIT != 'true'
         env:
-          ACTION_PAT: ${{ secrets.ACTION_PAT }}
+          ACTION_PAT: ${{ github.token }} # TEST ONLY
         run: |
           set -euo pipefail
           cd "$WORK_DIR"
