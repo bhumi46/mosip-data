@@ -1,6 +1,6 @@
 lang_code,code,name,day_seq,is_global_working,is_active
 eng,101,SUNDAY,1,FALSE,TRUE
-eng,102,MON,2,TRUE,TRUE
+eng,102,MONDAY,2,TRUE,TRUE
 eng,103,TUE,3,TRUE,TRUE
 eng,104,WED,4,TRUE,TRUE
 eng,105,THU,5,TRUE,TRUE
