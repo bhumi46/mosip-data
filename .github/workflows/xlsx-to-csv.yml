@@ -43,7 +43,7 @@ jobs:
           mkdir -p "$OUT_DIR"
           for xlsx_file in "$XLSX_DIR"/*.xlsx; do
             csv_file="$OUT_DIR/$(basename "${xlsx_file%.xlsx}.csv")"
-            xlsx2csv "$xlsx_file" > "$csv_file"
+            xlsx2csv --include-hidden-rows "$xlsx_file" > "$csv_file"
             echo "Converted $xlsx_file to $csv_file"
           done
 
