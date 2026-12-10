@@ -70,12 +70,17 @@ jobs:
       - name: Clone target branch
         env:
           ACTION_PAT: ${{ secrets.ACTION_PAT }}
+          # Don't fetch Git LFS objects: the branch may come from a fork, and
+          # its .lfsconfig could point LFS at another server.
+          GIT_LFS_SKIP_SMUDGE: "1"
         run: |
           set -euo pipefail
           # shellcheck disable=SC2016
           # The token is read from the environment by the credential helper,
-          # so it is never placed on a command line or in .git/config.
-          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$ACTION_PAT"; }; f' \
+          # so it is never placed on a command line or in .git/config. The
+          # helper is scoped to https://github.com, so the token is never
+          # given to any other host.
+          git -c credential.https://github.com.helper='!f() { echo username=x-access-token; echo "password=$ACTION_PAT"; }; f' \
             clone --quiet --depth 1 --branch "$HEAD_BRANCH" --no-tags \
             "https://github.com/$HEAD_REPO.git" "$WORK_DIR"
           actual=$(git -C "$WORK_DIR" rev-parse HEAD)
@@ -106,6 +111,8 @@ jobs:
         if: env.SKIP_COMMIT != 'true'
         env:
           ACTION_PAT: ${{ secrets.ACTION_PAT }}
+          GIT_LFS_SKIP_SMUDGE: "1"
+          GIT_LFS_SKIP_PUSH: "1"
         run: |
           set -euo pipefail
           cd "$WORK_DIR"
@@ -119,7 +126,9 @@ jobs:
           git add -- "$CSV_DIR"
           git commit --quiet -s -m "Added converted CSV files"
           # shellcheck disable=SC2016
-          if ! git -c credential.helper='!f() { echo username=x-access-token; echo "password=$ACTION_PAT"; }; f' \
+          # No hooks (such as an LFS pre-push hook) run, and the token goes to github.com only.
+          if ! git -c core.hooksPath=/dev/null \
+               -c credential.https://github.com.helper='!f() { echo username=x-access-token; echo "password=$ACTION_PAT"; }; f' \
                push --quiet origin "HEAD:refs/heads/$HEAD_BRANCH"; then
             echo "::error::Push failed. For fork PRs, enable 'Allow edits by maintainers' on the PR, or commit the files from the 'converted-csv' artifact."
             exit 1
